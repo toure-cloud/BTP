@@ -1,0 +1,80 @@
+# ═══════════════════════════════════════════════════════════════
+# Python / Django
+# ═══════════════════════════════════════════════════════════════
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+venv/
+env/
+ENV/
+.venv/
+*.sqlite3
+db.sqlite3
+db.sqlite3-journal
+
+# Variables d'environnement (contient les secrets !)
+.env
+.env.*
+!.env.example
+
+# Médias uploadés (images, CV, plans, PDFs...)
+backend/media/*
+!backend/media/.gitkeep
+!backend/media/company/
+!backend/media/company/.gitkeep
+!backend/media/projects/
+!backend/media/projects/.gitkeep
+!backend/media/careers/
+!backend/media/careers/.gitkeep
+!backend/media/quotes/
+!backend/media/quotes/.gitkeep
+!backend/media/services/
+!backend/media/services/.gitkeep
+
+# Statiques collectés
+backend/staticfiles/
+backend/static/admin/
+
+# Logs
+*.log
+logs/
+
+# ═══════════════════════════════════════════════════════════════
+# Node / React / Vite
+# ═══════════════════════════════════════════════════════════════
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.vite-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# ═══════════════════════════════════════════════════════════════
+# Éditeurs / OS
+# ═══════════════════════════════════════════════════════════════
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ═══════════════════════════════════════════════════════════════
+# Divers
+# ═══════════════════════════════════════════════════════════════
+coverage/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.zip
+*.tar.gz

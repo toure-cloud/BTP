@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@theme {
+  --color-navy-950: #070B14;
+  --color-navy-900: #0F172A;
+  --color-navy-800: #1E293B;
+  --color-navy-700: #334155;
+  --color-amber-500: #F59E0B;
+  --color-amber-600: #D97706;
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+}
+
+/* Effets maquette BTP */
+.bg-blueprint {
+  background-image: radial-gradient(rgba(245,158,11,0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.hero-overlay {
+  background: linear-gradient(105deg, rgba(15,23,42,0.94) 0%, rgba(15,23,42,0.80) 55%, rgba(15,23,42,0.55) 100%);
+}
+.hazard-stripe {
+  background: repeating-linear-gradient(-45deg, #F59E0B, #F59E0B 10px, #0F172A 10px, #0F172A 20px);
+}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #0F172A; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
