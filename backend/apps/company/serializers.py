@@ -67,16 +67,33 @@ class HeroImageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = HeroImage
-        fields = ['id', 'image', 'image_url', 'alt_text', 'order', 'is_active']
+        fields = [
+            'id', 'image', 'image_url', 'alt_text',
+            'badge', 'title', 'highlight', 'title_end', 'description',
+            'order', 'is_active', 'created_at',
+        ]
         extra_kwargs = {'image': {'write_only': True, 'required': True}}
 
     def validate_image(self, value):
         return validate_image_file(value)
 
     def validate_alt_text(self, value):
-        if value:
-            return sanitize_text(value, max_length=200)
-        return value
+        return sanitize_text(value, max_length=200) if value else value
+
+    def validate_badge(self, value):
+        return sanitize_text(value, max_length=200) if value else value
+
+    def validate_title(self, value):
+        return sanitize_text(value, max_length=200) if value else value
+
+    def validate_highlight(self, value):
+        return sanitize_text(value, max_length=100) if value else value
+
+    def validate_title_end(self, value):
+        return sanitize_text(value, max_length=200) if value else value
+
+    def validate_description(self, value):
+        return sanitize_text(value, max_length=2000) if value else value
 
     def get_image_url(self, obj):
         request = self.context.get('request')

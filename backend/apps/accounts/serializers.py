@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework.exceptions import AuthenticationFailed
 from django.contrib.auth.password_validation import validate_password
 from apps.core.validators import validate_phone, validate_email_strict, validate_name
 from .models import User
@@ -16,7 +17,6 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    """Inscription d'un nouveau client."""
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
     password2 = serializers.CharField(write_only=True, required=True)
 
@@ -59,6 +59,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    """Login avec verrouillage après 5 tentatives échouées."""
+
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
@@ -68,6 +70,44 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return token
 
     def validate(self, attrs):
+        username = attrs.get('username')
+        password = attrs.get('password')
+
+        # Vérifier si le compte est verrouillé AVANT de tester le mot de passe
+        try:
+            user = User.objects.get(username=username)
+        except User.DoesNotExist:
+            raise AuthenticationFailed({
+                'code': 'invalid_credentials',
+                'detail': "Identifiants invalides."
+            })
+
+        if user.is_locked:
+            raise AuthenticationFailed({
+                'code': 'account_locked',
+                'detail': "Page bloquée, veuillez contacter l'IT principal.",
+                'locked_at': user.locked_at.isoformat() if user.locked_at else None,
+            })
+
+        # Test du mot de passe
+        if not user.check_password(password):
+            user.register_failed_login()
+            remaining = 5 - user.failed_login_attempts
+            if user.is_locked:
+                raise AuthenticationFailed({
+                    'code': 'account_locked',
+                    'detail': "Page bloquée, veuillez contacter l'IT principal.",
+                })
+            raise AuthenticationFailed({
+                'code': 'invalid_credentials',
+                'detail': f"Identifiants invalides. Tentatives restantes : {remaining}.",
+                'remaining_attempts': remaining,
+            })
+
+        # Connexion réussie → reset compteur + activité
+        user.reset_failed_login()
+        user.touch_activity()
+
         data = super().validate(attrs)
         data['user'] = UserSerializer(self.user).data
         return data

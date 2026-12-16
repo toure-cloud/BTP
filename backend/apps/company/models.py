@@ -2,7 +2,6 @@ from django.db import models
 
 
 class CompanyInfo(models.Model):
-    """Informations de l'entreprise (singleton)."""
     name = models.CharField(max_length=200, default='IVOIRE CONSTRUCT BTP')
     slogan = models.CharField(max_length=255, blank=True)
     description = models.TextField(blank=True)
@@ -29,7 +28,6 @@ class CompanyInfo(models.Model):
 
 
 class KeyStat(models.Model):
-    """Chiffre clé affiché sur le site."""
     icon = models.CharField(max_length=50, help_text='Classe Font Awesome (ex: fa-award)')
     value = models.CharField(max_length=50)
     label = models.CharField(max_length=200)
@@ -43,7 +41,6 @@ class KeyStat(models.Model):
 
 
 class QsePillar(models.Model):
-    """Pilier QSE."""
     icon = models.CharField(max_length=50)
     title = models.CharField(max_length=100)
     description = models.CharField(max_length=255)
@@ -55,18 +52,26 @@ class QsePillar(models.Model):
     def __str__(self):
         return self.title
 
+
 class HeroImage(models.Model):
-    """Image du carrousel Hero (page d'accueil)."""
-    image = models.ImageField(upload_to='company/hero/')
-    alt_text = models.CharField(max_length=200, blank=True, help_text="Description pour l'accessibilité")
+    """Slide du carrousel Hero (page d'accueil) avec texte associé."""
+    image = models.ImageField(upload_to='company/hero/', help_text="Image de fond (1920x1080 recommandé)")
+    alt_text = models.CharField(max_length=200, blank=True, help_text="Texte alternatif (accessibilité)")
+
+    badge = models.CharField(max_length=200, blank=True, help_text="Petit badge au-dessus du titre")
+    title = models.CharField(max_length=200, blank=True, help_text="Début du titre")
+    highlight = models.CharField(max_length=100, blank=True, help_text="Mot-clé en ambre")
+    title_end = models.CharField(max_length=200, blank=True, help_text="Fin du titre")
+    description = models.TextField(blank=True, help_text="Texte descriptif")
+
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['order', '-created_at']
-        verbose_name = 'Image Hero'
-        verbose_name_plural = 'Images Hero (carrousel accueil)'
+        verbose_name = 'Slide Hero (carrousel)'
+        verbose_name_plural = 'Slides Hero (carrousel accueil)'
 
     def __str__(self):
-        return self.alt_text or f"Hero #{self.pk}"
+        return self.title or self.alt_text or f"Slide #{self.pk}"

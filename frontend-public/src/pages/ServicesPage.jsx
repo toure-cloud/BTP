@@ -26,27 +26,32 @@ export default function ServicesPage() {
       <Header />
 
       <main>
-        <section className="bg-navy-900 text-white py-16 relative overflow-hidden">
-          <div className="absolute inset-0 bg-blueprint opacity-30" />
+        <section className="bg-gradient-to-br from-amber-50 via-white to-slate-50 border-b border-slate-200 py-16 relative overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-25"
+            style={{
+              backgroundImage: 'radial-gradient(rgba(245,158,11,0.25) 1px, transparent 1px)',
+              backgroundSize: '24px 24px',
+            }}
+          />
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 text-amber-400 hover:text-amber-300 text-sm font-semibold mb-4"
+                className="inline-flex items-center gap-2 text-amber-600 hover:text-amber-700 text-sm font-semibold mb-4"
               >
                 <i className="fa-solid fa-arrow-left" />
                 <span>Retour à l'accueil</span>
               </Link>
-              <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl uppercase tracking-tight leading-tight mb-4">
+              <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-slate-900 uppercase tracking-tight leading-tight mb-4">
                 Nos <span className="text-amber-500">Métiers</span> &amp; Pôles d'Expertise
               </h1>
-              <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+              <p className="text-slate-700 text-base sm:text-lg leading-relaxed max-w-2xl">
                 Une maîtrise intégrée des corps d'état techniques pour garantir la
                 solidité, la pérennité et la rentabilité de vos ouvrages.
               </p>
             </div>
           </div>
-          <div className="absolute bottom-0 left-0 right-0 h-2 hazard-stripe" />
         </section>
 
         <section className="py-16">

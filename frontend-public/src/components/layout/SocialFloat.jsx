@@ -1,13 +1,7 @@
 import { useCompany } from '../../context/CompanyContext'
 
-/**
- * Barre flottante de réseaux sociaux à gauche de l'écran.
- * Les URLs viennent de CompanyInfo (admin).
- * S'affiche uniquement si au moins un réseau est configuré.
- */
 export default function SocialFloat() {
   const { company } = useCompany()
-
   if (!company) return null
 
   const whatsappDigits = company.whatsapp?.replace(/\D/g, '')
@@ -16,27 +10,26 @@ export default function SocialFloat() {
     company.facebook && {
       href: company.facebook,
       label: 'Facebook',
-      icon: 'fa-facebook-f',
-      hover: 'hover:bg-[#1877F2] hover:border-[#1877F2]',
+      iconClass: 'fa-brands fa-facebook-f',
+      hover: 'hover:bg-[#1877F2] hover:border-[#1877F2] hover:text-white',
     },
     company.linkedin && {
       href: company.linkedin,
       label: 'LinkedIn',
-      icon: 'fa-linkedin-in',
-      hover: 'hover:bg-[#0A66C2] hover:border-[#0A66C2]',
+      iconClass: 'fa-brands fa-linkedin-in',
+      hover: 'hover:bg-[#0A66C2] hover:border-[#0A66C2] hover:text-white',
     },
     company.instagram && {
       href: company.instagram,
       label: 'Instagram',
-      icon: 'fa-instagram',
-      hover: 'hover:bg-gradient-to-br hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] hover:border-pink-500',
+      iconClass: 'fa-brands fa-instagram',
+      hover: 'hover:bg-gradient-to-br hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] hover:border-pink-500 hover:text-white',
     },
     whatsappDigits && {
       href: `https://wa.me/${whatsappDigits}`,
       label: 'WhatsApp',
-      icon: 'fa-whatsapp',
-      hover: 'hover:bg-[#25D366] hover:border-[#25D366]',
-      brand: true,
+      iconClass: 'fa-brands fa-whatsapp',
+      hover: 'hover:bg-[#25D366] hover:border-[#25D366] hover:text-white',
     },
   ].filter(Boolean)
 
@@ -44,7 +37,12 @@ export default function SocialFloat() {
 
   return (
     <div
-      className="fixed left-4 bottom-24 sm:bottom-1/2 sm:translate-y-1/2 z-40 flex flex-col gap-2"
+      className="fixed flex flex-col gap-2 z-50"
+      style={{
+        right: '16px',
+        top: '50%',
+        transform: 'translateY(-50%)',
+      }}
       aria-label="Réseaux sociaux"
     >
       {socials.map((s) => (
@@ -55,9 +53,9 @@ export default function SocialFloat() {
           rel="noopener noreferrer"
           aria-label={s.label}
           title={s.label}
-          className={`w-11 h-11 rounded-xl bg-navy-900/90 backdrop-blur-md border border-slate-700 text-white flex items-center justify-center shadow-lg shadow-navy-950/30 transition-all duration-300 hover:text-white hover:scale-110 hover:shadow-xl ${s.hover}`}
+          className={`w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-md shadow-slate-900/5 transition-all duration-300 hover:scale-110 hover:shadow-xl ${s.hover}`}
         >
-          <i className={`${s.brand ? 'fa-brands' : 'fa-brands'} fa-${s.icon}`} />
+          <i className={s.iconClass} />
         </a>
       ))}
     </div>

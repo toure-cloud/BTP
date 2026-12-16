@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useLocation, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Loader from '../components/ui/Loader'
@@ -10,8 +10,20 @@ export default function LoginPage() {
 
   const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState('')
+  const [errorCode, setErrorCode] = useState('')
+  const [remaining, setRemaining] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [isLocked, setIsLocked] = useState(false)
+
+  // Si redirigé pour inactivité
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    if (params.get('reason') === 'expired') {
+      setError("Session expirée après 30 minutes d'inactivité. Reconnectez-vous.")
+      setErrorCode('session_expired')
+    }
+  }, [location.search])
 
   if (authLoading) {
     return (
@@ -27,17 +39,43 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    setErrorCode('')
+    setRemaining(null)
     setSubmitting(true)
     try {
       await login(form.username, form.password)
       const redirectTo = location.state?.from?.pathname || '/dashboard'
       navigate(redirectTo, { replace: true })
     } catch (err) {
+      const data = err.response?.data || {}
+
+      // Gestion des codes d'erreur retournés par le backend
+      if (data.code === 'account_locked') {
+        setIsLocked(true)
+        setErrorCode('account_locked')
+        setError(
+          "Page bloquée, veuillez contacter l'IT principal."
+        )
+        return
+      }
+
+      if (data.code === 'invalid_credentials') {
+        setErrorCode('invalid_credentials')
+        if (data.remaining_attempts !== undefined) {
+          setRemaining(data.remaining_attempts)
+          setError(
+            `Identifiants invalides. Tentatives restantes : ${data.remaining_attempts}.`
+          )
+        } else {
+          setError(data.detail || "Identifiants invalides.")
+        }
+        return
+      }
+
+      // Message générique
       const msg =
-        err.response?.data?.detail ||
-        err.response?.data?.non_field_errors?.[0] ||
-        'Identifiants invalides.'
-      setError(msg)
+        typeof data.detail === 'string' ? data.detail : null
+      setError(msg || "Erreur de connexion.")
     } finally {
       setSubmitting(false)
     }
@@ -49,12 +87,20 @@ export default function LoginPage() {
 
       <div className="relative w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 mx-auto rounded-xl bg-amber-500 flex items-center justify-center text-navy-900 text-3xl shadow-lg shadow-amber-500/30 mb-4">
-            <i className="fa-solid fa-helmet-safety" />
+          <div className="flex justify-center mb-3">
+            <img
+              src="/logo.png"
+              alt="IVOIRE CONSTRUCT BTP"
+              className="h-20 w-auto object-contain rounded-md"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+                e.currentTarget.nextElementSibling?.classList.remove('hidden')
+              }}
+            />
+            <div className="hidden w-20 h-20 rounded-xl bg-amber-500 items-center justify-center text-navy-900 text-3xl shadow-lg shadow-amber-500/30">
+              <i className="fa-solid fa-helmet-safety" />
+            </div>
           </div>
-          <h1 className="font-display font-extrabold text-2xl text-white uppercase tracking-wide">
-            IVOIRE<span className="text-amber-500">CONSTRUCT</span>
-          </h1>
           <p className="text-slate-400 text-xs uppercase tracking-[0.25em] mt-1">
             Back-office · Administration
           </p>
@@ -68,10 +114,43 @@ export default function LoginPage() {
             Accédez au tableau de bord administrateur.
           </p>
 
+          {/* ─── ERREUR ─── */}
           {error && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
-              <i className="fa-solid fa-circle-exclamation mt-0.5" />
-              <span>{error}</span>
+            <div
+              className={`mb-4 p-4 rounded-lg border text-sm flex items-start gap-3 ${
+                isLocked
+                  ? 'bg-red-100 border-red-400 text-red-800'
+                  : errorCode === 'session_expired'
+                  ? 'bg-amber-50 border-amber-300 text-amber-800'
+                  : 'bg-red-50 border-red-200 text-red-700'
+              }`}
+            >
+              <i
+                className={`fa-solid mt-0.5 text-lg ${
+                  isLocked
+                    ? 'fa-lock'
+                    : errorCode === 'session_expired'
+                    ? 'fa-clock'
+                    : 'fa-circle-exclamation'
+                }`}
+              />
+              <div>
+                <div className="font-bold">
+                  {isLocked
+                    ? 'Compte verrouillé'
+                    : errorCode === 'session_expired'
+                    ? 'Session expirée'
+                    : 'Erreur de connexion'}
+                </div>
+                <div>{error}</div>
+                {isLocked && (
+                  <div className="mt-2 text-xs">
+                    <i className="fa-solid fa-info-circle mr-1" />
+                    Votre compte est bloqué après 5 tentatives échouées.
+                    Contactez l'IT principal pour le débloquer.
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -89,7 +168,8 @@ export default function LoginPage() {
                   value={form.username}
                   onChange={(e) => setForm({ ...form, username: e.target.value })}
                   placeholder="admin"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-sm"
+                  disabled={isLocked}
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-sm disabled:bg-slate-100"
                 />
               </div>
             </div>
@@ -107,31 +187,33 @@ export default function LoginPage() {
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-sm"
+                  disabled={isLocked}
+                  className="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-sm disabled:bg-slate-100"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-500"
                 >
-                  <i
-                    className={`fa-solid ${
-                      showPassword ? 'fa-eye-slash' : 'fa-eye'
-                    } text-sm`}
-                  />
+                  <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'} text-sm`} />
                 </button>
               </div>
             </div>
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || isLocked}
               className="w-full bg-navy-900 hover:bg-navy-800 disabled:opacity-60 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 transition"
             >
               {submitting ? (
                 <>
                   <Loader size="sm" color="white" />
                   <span>Connexion…</span>
+                </>
+              ) : isLocked ? (
+                <>
+                  <i className="fa-solid fa-lock text-red-500" />
+                  <span>Compte verrouillé</span>
                 </>
               ) : (
                 <>
@@ -141,6 +223,13 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          {remaining !== null && remaining > 0 && !isLocked && (
+            <div className="mt-4 text-center text-xs text-slate-500">
+              <i className="fa-solid fa-shield-halved mr-1 text-amber-500" />
+              {remaining} tentative{remaining > 1 ? 's' : ''} restante{remaining > 1 ? 's' : ''} avant verrouillage
+            </div>
+          )}
 
           <p className="text-center text-xs text-slate-400 mt-6">
             © 2026 IVOIRE CONSTRUCT BTP — Accès restreint
