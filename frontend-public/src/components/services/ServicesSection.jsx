@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { getServices } from '../../api/services'
 import Loader from '../ui/Loader'
 
-export default function ServicesSection({ onSelectNature }) {
+export default function ServicesSection() {
   const [services, setServices] = useState([])
   const [loading, setLoading] = useState(true)
+  const navigate = useNavigate()
 
   useEffect(() => {
     getServices()
@@ -67,7 +69,7 @@ export default function ServicesSection({ onSelectNature }) {
                 )}
               </div>
               <button
-                onClick={() => onSelectNature?.(s.title)}
+                onClick={() => navigate(`/inscription?nature=${encodeURIComponent(s.title)}`)}
                 className="inline-flex items-center justify-between w-full px-5 py-3.5 rounded-xl bg-slate-100 group-hover:bg-navy-900 text-navy-900 group-hover:text-white font-semibold text-sm transition cursor-pointer"
               >
                 <span>{s.cta_label || 'Chiffrer un projet'}</span>

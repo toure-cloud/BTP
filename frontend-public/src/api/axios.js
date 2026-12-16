@@ -1,8 +1,40 @@
 import axios from 'axios'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',
+  baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },
 })
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('client_access_token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+api.interceptors.response.use(
+  (res) => res,
+  async (err) => {
+    const original = err.config
+    if (err.response?.status === 401 && !original._retry) {
+      original._retry = true
+      try {
+        const refresh = localStorage.getItem('client_refresh_token')
+        if (!refresh) throw new Error('No refresh')
+        const { data } = await axios.post(`${API_URL}/auth/refresh/`, { refresh })
+        localStorage.setItem('client_access_token', data.access)
+        original.headers.Authorization = `Bearer ${data.access}`
+        return api(original)
+      } catch {
+        localStorage.removeItem('client_access_token')
+        localStorage.removeItem('client_refresh_token')
+        localStorage.removeItem('client_user')
+        window.location.href = '/connexion'
+      }
+    }
+    return Promise.reject(err)
+  }
+)
 
 export default api

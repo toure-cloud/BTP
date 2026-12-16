@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import Logo from '../ui/Logo'
 
 const links = [
   { to: '/dashboard', label: 'Tableau de bord', icon: 'fa-gauge-high' },
@@ -31,18 +32,8 @@ export default function Sidebar({ open, onClose }) {
         className={`fixed lg:static top-0 left-0 h-screen w-72 bg-navy-900 text-slate-200 z-40 transform transition-transform duration-300 flex flex-col
           ${open ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
       >
-        <div className="h-20 px-6 flex items-center gap-3 border-b border-slate-800">
-          <div className="w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center text-navy-900">
-            <i className="fa-solid fa-helmet-safety" />
-          </div>
-          <div>
-            <div className="font-display font-extrabold text-lg tracking-wider text-white leading-none">
-              IVOIRE<span className="text-amber-500">CONSTRUCT</span>
-            </div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-semibold mt-1">
-              Administration
-            </div>
-          </div>
+        <div className="h-20 px-6 flex items-center border-b border-slate-800">
+          <Logo variant="light" size="md" />
         </div>
 
         <nav className="flex-1 overflow-y-auto p-3 space-y-1">

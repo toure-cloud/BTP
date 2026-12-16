@@ -1,5 +1,7 @@
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from django.contrib.auth.password_validation import validate_password
+from apps.core.validators import validate_phone, validate_email_strict, validate_name
 from .models import User
 
 
@@ -9,13 +11,54 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id', 'username', 'email', 'first_name', 'last_name',
-                  'role', 'role_display', 'phone', 'avatar']
-        read_only_fields = ['id']
+                  'role', 'role_display', 'phone', 'company_name', 'avatar']
+        read_only_fields = ['id', 'role']
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    """Inscription d'un nouveau client."""
+    password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
+    password2 = serializers.CharField(write_only=True, required=True)
+
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'first_name', 'last_name',
+                  'phone', 'company_name', 'password', 'password2']
+
+    def validate_username(self, value):
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError("Ce nom d'utilisateur est déjà pris.")
+        return value
+
+    def validate_email(self, value):
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError("Cet email est déjà utilisé.")
+        return validate_email_strict(value)
+
+    def validate_phone(self, value):
+        return validate_phone(value) if value else value
+
+    def validate(self, attrs):
+        if attrs['password'] != attrs['password2']:
+            raise serializers.ValidationError({'password': "Les mots de passe ne correspondent pas."})
+        return attrs
+
+    def create(self, validated_data):
+        validated_data.pop('password2')
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            first_name=validated_data.get('first_name', ''),
+            last_name=validated_data.get('last_name', ''),
+            phone=validated_data.get('phone', ''),
+            company_name=validated_data.get('company_name', ''),
+            password=validated_data['password'],
+            role='client',
+        )
+        return user
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """Ajoute les infos utilisateur dans le token JWT."""
-
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)

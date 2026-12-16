@@ -1,33 +1,48 @@
-from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework import status, generics
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.tokens import RefreshToken
 from .models import User
-from .serializers import UserSerializer, CustomTokenObtainPairSerializer
+from .serializers import UserSerializer, RegisterSerializer, CustomTokenObtainPairSerializer
+
+
+class RegisterView(generics.CreateAPIView):
+    """POST /api/auth/register/ — inscription client."""
+    queryset = User.objects.all()
+    serializer_class = RegisterSerializer
+    permission_classes = [AllowAny]
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        # Connecter automatiquement après inscription
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            'user': UserSerializer(user).data,
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
+        }, status=status.HTTP_201_CREATED)
 
 
 class LoginView(TokenObtainPairView):
-    """Login JWT qui renvoie aussi les infos utilisateur."""
     serializer_class = CustomTokenObtainPairSerializer
 
 
 class MeView(APIView):
-    """Retourne l'utilisateur connecté."""
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        serializer = UserSerializer(request.user)
-        return Response(serializer.data)
+        return Response(UserSerializer(request.user).data)
 
 
 class UsersListView(APIView):
-    """Liste des utilisateurs (admin seulement)."""
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         if not request.user.is_admin_role:
-            return Response({'detail': 'Non autorisé'}, status=status.HTTP_403_FORBIDDEN)
+            return Response({'detail': 'Non autorisé'}, status=403)
         users = User.objects.all().order_by('-date_joined')
-        serializer = UserSerializer(users, many=True)
-        return Response(serializer.data)
+        return Response(UserSerializer(users, many=True).data)
